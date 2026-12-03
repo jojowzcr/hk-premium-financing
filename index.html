@@ -416,22 +416,27 @@ body:hover #nav{opacity:1}
   document.querySelectorAll('.nb[data-y]').forEach(function(bar){
     var wrap=bar.closest('.chartpos'); var tip=wrap?wrap.querySelector('#tip7'):null;
     if(!tip) return;
-    function showBar(){
+    function placeTip(cx,cy){
+      var wr=wrap.getBoundingClientRect();
+      var x=cx-wr.left, y=cy-wr.top;
+      tip.style.left=Math.max(4,Math.min(x+16,wr.width-tip.offsetWidth-6))+'px';
+      tip.style.top=Math.max(2,Math.min(y-tip.offsetHeight-14,wr.height-tip.offsetHeight-4))+'px';
+    }
+    function showBar(e){
       var v=bar.getAttribute('data-v');
       tip.querySelector('.tt-y').textContent='第 '+bar.getAttribute('data-y')+' 年';
       tip.querySelector('[data-f="cv"]').textContent=bar.getAttribute('data-cv');
       var vb=tip.querySelector('[data-f="v"]');
       vb.textContent=v;
       vb.style.color = v.charAt(0)==='-' ? '#2F3437' : 'var(--red)';
-      var wr=wrap.getBoundingClientRect(), br=bar.getBoundingClientRect();
-      var x=br.left-wr.left + br.width/2;
-      tip.style.left=Math.max(4,Math.min(x-tip.offsetWidth/2,wr.width-tip.offsetWidth-6))+'px';
-      tip.style.top='2px';
       tip.style.opacity='1';
+      var br=bar.getBoundingClientRect();
+      placeTip((e&&e.clientX!==undefined)?e.clientX:(br.left+br.width/2),(e&&e.clientY!==undefined)?e.clientY:(br.top+20));
       var i=bar.querySelector('i'); if(i) i.style.boxShadow='0 0 0 2px rgba(232,119,34,.45)';
     }
     function hideBar(){ tip.style.opacity='0'; var i=bar.querySelector('i'); if(i) i.style.boxShadow='none'; }
     bar.addEventListener('mouseenter',showBar);
+    bar.addEventListener('mousemove',function(e){ if(tip.style.opacity==='1'){ placeTip(e.clientX,e.clientY); } });
     bar.addEventListener('click',showBar);
     bar.addEventListener('mouseleave',hideBar);
   });
