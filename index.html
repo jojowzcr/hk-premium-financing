@@ -379,6 +379,18 @@ body:hover #nav{opacity:1}
     else if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();show(i-1);}
     else if(e.key==='Home'){show(0);}
     else if(e.key==='End'){show(slides.length-1);}
+    else if(e.key==='f'||e.key==='F'){
+      try{
+        if(!document.fullscreenElement && !document.webkitFullscreenElement){
+          var el=document.documentElement;
+          var rq=el.requestFullscreen||el.webkitRequestFullscreen;
+          if(rq){ var pr=rq.call(el); if(pr&&pr.catch){pr.catch(function(){});} }
+        }else{
+          var ex=document.exitFullscreen||document.webkitExitFullscreen;
+          if(ex){ var pe=ex.call(document); if(pe&&pe.catch){pe.catch(function(){});} }
+        }
+      }catch(err){}
+    }
   });
   var _tx=null,_ty=null;
   document.addEventListener('touchstart',function(e){
